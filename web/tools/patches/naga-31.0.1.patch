@@ -1,0 +1,45 @@
+--- a/src/back/wgsl/writer.rs
++++ b/src/back/wgsl/writer.rs
+@@ -2316,6 +2316,8 @@
+ 
+ fn map_binding_to_attribute(binding: &crate::Binding) -> Vec<Attribute> {
+     match *binding {
++        // WGSL has no point sprites. Carry the size out as a varying; the host expands each point into a quad.
++        crate::Binding::BuiltIn(crate::BuiltIn::PointSize) => vec![Attribute::Location(15)],
+         crate::Binding::BuiltIn(built_in) => {
+             if let crate::BuiltIn::Position { invariant: true } = built_in {
+                 vec![Attribute::BuiltIn(built_in), Attribute::Invariant]
+--- a/src/front/spv/mod.rs
++++ b/src/front/spv/mod.rs
+@@ -2637,20 +2637,20 @@
+         let dim = map_image_dim(dim)?;
+         let decor = self.future_decor.remove(&id).unwrap_or_default();
+ 
+-        // ensure there is a type for texture coordinate without extra components
+-        module.types.insert(
+-            crate::Type {
+-                name: None,
+-                inner: {
+-                    let scalar = crate::Scalar::F32;
+-                    match dim.required_coordinate_size() {
++        // ensure there is a type for texture coordinate without extra components,
++        // for sampled (float) and fetched or stored (integer) coordinates alike
++        for scalar in [crate::Scalar::F32, crate::Scalar::I32, crate::Scalar::U32] {
++            module.types.insert(
++                crate::Type {
++                    name: None,
++                    inner: match dim.required_coordinate_size() {
+                         None => crate::TypeInner::Scalar(scalar),
+                         Some(size) => crate::TypeInner::Vector { size, scalar },
+-                    }
++                    },
+                 },
+-            },
+-            Default::default(),
+-        );
++                Default::default(),
++            );
++        }
+ 
+         let base_handle = self.lookup_type.lookup(sample_type_id)?.handle;
+         let kind = module.types[base_handle]

@@ -1,0 +1,4 @@
+/pelagia.wasm
+  Cache-Control: public, max-age=3600
+/shaders.json
+  Cache-Control: public, max-age=3600

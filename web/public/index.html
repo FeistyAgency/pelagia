@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pelagia: this ocean is not a video</title>
+<meta name="description" content="A living ocean for your Mac desktop. Every wave is worked out live from the real forecast at Uluwatu, Bali. Free and open source.">
+<meta name="theme-color" content="#0d2a3a">
+<meta property="og:title" content="This ocean is not a video.">
+<meta property="og:description" content="Every wave is worked out live, on your machine, from today's forecast at Uluwatu. Put it behind your desktop, free.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="__ORIGIN__/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png">
+<link rel="modulepreload" href="sea.js">
+<style>
+:root{--paper:#fff6e2;--ink:#0b0f12;--red:#cd241c;--soft:#5c574c;--shade:0}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:linear-gradient(#3f6f97,#9dbccb 31%,#0c3550 31.4%,#2a8c97 50%,#8fb7a5 78%,#c5c0a2);font:400 15px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s ease}
+.live canvas{opacity:1}
+main{position:fixed;inset:0;display:grid;place-items:center;padding:max(24px,env(safe-area-inset-top)) 20px;transition:opacity .5s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.bare main{opacity:0;transform:translateY(14px);pointer-events:none;visibility:hidden;transition:opacity .5s ease,transform .7s,visibility 0s .5s}
+/* the same print the Mac app hangs over the sea: soft shadow, dimmed at night by the same sky */
+.print{position:relative;width:min(100%,424px);max-height:100%;overflow:auto;scrollbar-width:none;background:var(--paper);border-radius:8px;padding:28px 30px 24px;box-shadow:0 16px 68px rgba(0,0,0,.42)}
+.print::after{content:"";position:absolute;inset:0;border-radius:8px;background:#030812;opacity:var(--shade);pointer-events:none;transition:opacity 2s}
+.row{display:flex;justify-content:space-between;gap:16px}
+.row,.small{font-size:13px}
+h1{font-size:clamp(38px,11.4vw,50px);line-height:1;font-weight:400;letter-spacing:-.035em;margin:52px 0 18px;text-wrap:balance}
+p{max-width:36ch;text-wrap:pretty}
+p+p{margin-top:10px}
+.go{display:block;margin:26px 0 0;background:var(--ink);color:var(--paper);text-align:center;text-decoration:none;font-size:16px;padding:14px;border-radius:6px;transition:background .2s}
+.go:hover{background:#24313a}
+.now{margin-top:22px;padding-top:14px;border-top:1px solid rgba(11,15,18,.16);min-height:52px;color:var(--soft);font-variant-numeric:tabular-nums}
+.now b{font-weight:400;color:var(--ink)}
+.times{display:flex;flex-wrap:wrap;gap:2px 14px;margin:8px 0 0 -4px}
+button{font:inherit;color:var(--soft);background:none;border:0;padding:4px;cursor:pointer}
+button:hover{color:var(--ink)}
+button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.by{margin-top:18px;align-items:baseline}
+#hide{white-space:nowrap;margin-right:-4px}
+@media (max-width:420px){.print{padding:24px 24px 18px}h1{margin-top:40px}.times{gap:2px 9px}.row,.small{font-size:12.5px}}
+.by a{color:var(--red);text-decoration:none}
+.by a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid #1a1fd6;outline-offset:2px;border-radius:3px}
+#back{position:fixed;inset:0;width:100%;height:100%;padding:0;opacity:0;display:none;cursor:pointer}
+.bare #back{display:block}
+#hint{position:fixed;left:0;right:0;bottom:max(24px,env(safe-area-inset-bottom));text-align:center;color:#fff;font-size:13px;opacity:0;transition:opacity .6s;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.bare.hint #hint{opacity:1}
+@media (max-height:640px){h1{margin:26px 0 12px;font-size:36px}.print{padding:20px 24px 18px}.go{margin-top:16px}.now{margin-top:14px}.by{margin-top:10px}}
+@media (prefers-reduced-motion:reduce){canvas,main{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-label="The sea at Uluwatu, simulated live"></canvas>
+<button id="back" aria-label="Show the details again"></button>
+<main>
+  <section class="print">
+    <div class="row"><span>Pelagia</span><span id="clock">Uluwatu, Bali</span></div>
+    <h1>This ocean is not a video.</h1>
+    <p>Every wave is being worked out right now, on your machine, from the real forecast at Uluwatu. The one you just watched will never happen again.</p>
+    <p>Pelagia puts it behind your Mac desktop. It’s free.</p>
+    <a class="go" id="go" href="https://github.com/FeistyAgency/pelagia">Get it on GitHub</a>
+    <div class="now small"><div id="now" role="status">Filling the bay with waves</div>
+      <div class="times" id="times" hidden><button data-t="now">Live</button><button data-t="sunrise">Sunrise</button><button data-t="midday">Midday</button><button data-t="golden">Golden hour</button><button data-t="night">Night</button></div></div>
+    <div class="row by"><a href="https://feistyagency.com/">Made by Feisty. We usually make ads.</a><button id="hide">Just the sea</button></div>
+  </section>
+</main>
+<div id="hint">Click anywhere to bring the words back</div>
+<script type="module">
+import { open } from './sea.js';
+const $ = id => document.getElementById(id), root = document.documentElement, body = document.body, sea = $('sea');
+const phone = matchMedia('(pointer:coarse)').matches, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const bare = on => { body.classList.toggle('bare', on); body.classList.toggle('hint', on); if (on) setTimeout(() => body.classList.remove('hint'), 2600); };
+$('hide').onclick = () => bare(true); $('back').onclick = () => { bare(false); $('hide').focus({ preventScroll: true }); }; addEventListener('keydown', e => { if (e.key === 'Escape') bare(!body.classList.contains('bare')); });
+function fit() { const cap = phone ? 1.2e6 : 4.2e6; let k = Math.min(devicePixelRatio || 1, 2); k *= Math.min(1, Math.sqrt(cap / (innerWidth * innerHeight * k * k))); sea.width = Math.round(innerWidth * k / 2) * 2; sea.height = Math.round(innerHeight * k / 2) * 2; }
+let s, dark = false, picked = '', part = 0, done = 0;
+const say = t => { $('now').textContent = t; };
+function show(sun, r) {
+  const day = Math.min(1, Math.max(0, (sun + .16) / .32)); root.style.setProperty('--shade', (.5 - .46 * day * day * (3 - 2 * day)).toFixed(2));
+  $('clock').textContent = 'Uluwatu, ' + r.clock; const size = r.hs.toFixed(1) + ' m at ' + Math.round(r.tp) + ' seconds from the ' + r.dir;
+  $('now').innerHTML = '<b>' + size + '.</b> Tide ' + (r.rising ? 'coming in' : 'going out') + '. Water ' + Math.round(r.sst) + '\u00b0.' + (dark && picked === 'golden' ? ' It\u2019s dark in Bali now, so here\u2019s golden hour.' : '');
+  for (const b of $('times').children) b.setAttribute('aria-pressed', b.dataset.t === r.mode);
+}
+function pick(m) { picked = m; done = 0; body.classList.remove('live'); s.time(m); }
+$('times').onclick = e => { const m = e.target.dataset?.t; if (m) { dark = false; pick(m); } };
+try {
+  fit(); let ro; addEventListener('resize', () => { clearTimeout(ro); ro = setTimeout(fit, 160); });
+  s = await open(sea, { say(what, v, text) { if (what === 1) show(v, JSON.parse(text)); else if (what === 3) part = v * .4; else if (what === 9) console.error('pelagia:', text); else if (what === 8) say('Your graphics card took a break. Reload to bring the sea back.'); } });
+  s.start(phone); window.pelagia = s;
+  if (s.sun() < -5) { dark = true; picked = 'golden'; s.time('golden'); }
+  const tick = t => {
+    if (done < 1) { if (s.flying < 24) done = s.warm(phone ? 8 : 16); if (!body.classList.contains('live')) say('Filling the bay with waves, ' + Math.round(100 * (part + done * (1 - part))) + '%'); }
+    else if (s.frame(t / 1000) && !body.classList.contains('live')) { body.classList.add('live'); $('times').hidden = false; s.report(); if (still) return; }
+    requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+} catch (e) { console.error(e); say(e.message === 'no-webgpu' ? 'This browser can\u2019t draw it live. Chrome, Edge or a recent Safari will.' : 'The sea didn\u2019t load. Reload to try again.'); }
+</script>
+</body>
+</html>

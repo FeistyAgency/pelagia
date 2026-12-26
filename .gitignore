@@ -1,0 +1,7 @@
+dist/
+build/
+.DS_Store
+._*
+node_modules/
+.wrangler/
+__pycache__/
