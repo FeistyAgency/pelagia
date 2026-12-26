@@ -122,7 +122,7 @@ fragment float4 waterFS(WV i [[stage_in]], constant FrameU& U [[buffer(0)]],
     if(U.wind.z>9){ wstreak=smoothstep(0.52,0.80,vnoise(wq/float2(75,3.4)))*smoothstep(0.35,0.7,vnoise(wq/float2(210,31)))*smoothstep(9.0,24.0,U.wind.z)*0.42; }
     float fa=saturate(foamF); fa=max(fa,wstreak*(0.5+0.5*gust));
     float cover=0, thick=0, fao=1;    if(fa>0.004){ float3 t1=ft1,t2=ft2; float t=mix(t1.r,t2.r,0.45);
-        float far=smoothstep(60.0,420.0,i.dist); float fc=fa*0.80; float soft=mix(0.22,0.4,far); float lace=smoothstep(1-fc-soft*0.55,1-fc+soft,t*0.92+fa*0.16); cover=mix(lace*saturate(fa*2.6),saturate(fa*1.15),far); thick=saturate(fa*1.2-0.15)*(0.55+0.45*t1.g); }
+        float far=smoothstep(60.0,420.0,i.dist); float fc=min(fa*0.80,0.50+0.22*t1.b); float soft=mix(0.22,0.4,far); float lace=smoothstep(1-fc-soft*0.55,1-fc+soft,t*0.92+fa*0.16); float froth=saturate(t1.r*0.55+t2.g*0.35+t2.b*0.25-0.10); cover=mix(lace*saturate(fa*2.6),saturate(fa*1.15)*mix(1.0,0.55+0.5*froth,smoothstep(0.5,1.0,fa)),far); thick=saturate(fa*1.2-0.15)*mix(0.15,1.0,froth*froth); }
     if(nb>0){ if(max(sf.x,sf.y)>0.004||sw.w<3.0){ float4 av=suv.sample(sSwe,sweUV(U,q),level(0)); float T=7.0; float pa=fract(U.cam.w/T); float wa=1-abs(2*pa-1);
         float2 ja=float2(floor(U.cam.w/T)*0.37,0.21),jb=float2(floor(U.cam.w/T+0.5)*0.53,0.67);
         float2 pA=q-av.xy,pB=q-av.zw; float4 fa1=foamT.sample(sAniso,pA/6.3+ja),fb1=foamT.sample(sAniso,pB/6.3+jb),fa2=foamT.sample(sAniso,rotq(pA,1.1)/17.3+jb),fb2=foamT.sample(sAniso,rotq(pB,1.1)/17.3+ja);
@@ -134,7 +134,7 @@ fragment float4 waterFS(WV i [[stage_in]], constant FrameU& U [[buffer(0)]],
         if(pile>0.02&&i.dist<260){ float e=max(0.05,fpx*1.2); float hx=boilH(nz,q+float2(e,0),av,U.cam.w,fpx),hz=boilH(nz,q+float2(0,e),av,U.cam.w,fpx),h0=boilH(nz,q,av,U.cam.w,fpx); float2 g=clamp(float2(hx-h0,hz-h0)/e*0.62,-1.5,1.5)*pile; if(i.dist<45){ float gx=dfdx(hv-h0),gy=dfdy(hv-h0),dt_=dqx.x*dqy.y-dqx.y*dqy.x; if(abs(dt_)>1e-9) g+=clamp(float2(gx*dqy.y-gy*dqx.y,gy*dqx.x-gx*dqy.x)/dt_*0.20,-0.9,0.9)*pile; } n=normalize(n+float3(-g.x,0,-g.y)); fao*=mix(1.0,mix(0.52,1.08,smoothstep(0.20,0.68,hv)),pile*(1-smoothstep(60.0,240.0,i.dist)*0.50)); } } else { cover*=1-nb; thick*=1-nb; } }
     if(cover>0.002){ float3 fn=normalize(n+float3(0,0.45,0)); float nl=saturate(dot(fn,U.sun.xyz)*0.82+0.18*saturate(U.sun.y+0.2));
         float3 fE=Es*nl+Em*saturate(dot(fn,U.moon.xyz))+Ea*mix(0.72,1.0,saturate(hh*0.5+0.4))*(0.62+0.38*fn.y); fE*=mix(float3(0.42,0.50,0.52),float3(1),saturate((fao-0.4)/0.6))*max(1.0,fao); fE+=Ea*0.24*U.vp.w*fao; float tone=1; if(nb>0){ float2 q2=q/2.9; float bub=foamT.sample(sAniso,q2).a*0.45+foamT.sample(sAniso,rotq(q,0.6)/9.7).r*0.35+foamT.sample(sAniso,rotq(q,2.1)/0.83).b*0.20; tone=mix(1.0,mix(0.82,1.10,bub),nb*(1-smoothstep(60.0,200.0,i.dist)*0.5)); } float3 falb=mix(float3(0.60,0.64,0.64),float3(0.83,0.845,0.85),saturate(thick*1.3))*tone;
-        if(fo) falb*=mix(1.0,mix(0.62,1.10,saturate(ft1.g*0.45+ft2.b*0.35+ft2.g*0.3)),1-nb); float bk=pow(saturate(dot(-V,U.sun.xyz)),6.0)*0.35; col=mix(col,falb/PI*(fE+Es*bk),cover*mix(0.72,0.97,saturate(thick*1.4))); }
+        if(fo) falb*=mix(1.0,mix(0.50,1.14,saturate(ft1.g*0.45+ft2.b*0.35+ft2.g*0.3)),1-nb); float bk=pow(saturate(dot(-V,U.sun.xyz)),6.0)*0.35; col=mix(col,falb/PI*(fE+Es*bk),cover*mix(0.72,0.97,saturate(thick*1.4))); }
     float alpha=1; if(nb>0.5) alpha=smoothstep(0.0025,0.02,sw.w);
     // spindrift and sea haze thicken low down in a gale
     col=airFog(U,env,col,-V,i.dist);
