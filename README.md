@@ -4,7 +4,7 @@
 
 [**See it running in your browser**](https://pelagia.feisty-agency.workers.dev) (Chrome, Edge or a recent Safari)
 
-[![Golden hour at Uluwatu, rendered by Pelagia](docs/beach.jpg)](https://pelagia.feisty-agency.workers.dev)
+[![Golden hour at Uluwatu, rendered by Pelagia](docs/beach.webp)](https://pelagia.feisty-agency.workers.dev)
 
 ## What it does
 

@@ -25,7 +25,7 @@ import CWeb
     }
 
     // ── pacing: the sea moves on by exactly as long as each frame stays up ──
-    private static let ladder: [(Float,Int)]=[(1,2),(0.85,2),(0.70,2),(0.70,3),(0.55,3),(0.55,4),(0.45,4)]
+    private static let ladder: [(Float,Int)]=[(1,2),(0.85,2),(0.72,2),(0.72,3),(0.64,3),(0.64,4)]
     private var beat=1/60.0,shown=0.0,seen=0.0,rung=0,base=2,late=0,frames=0,judged=0.0,climbed=0.0,patience=6.0,easy=0,deltas=[Double](),ms=0.0
     private var hold: Double { Double(max(base,Self.ladder[rung].1))/60 }
     func frame(_ t: Double)->Bool {
