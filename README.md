@@ -6,6 +6,8 @@
 
 [![Golden hour at Uluwatu, rendered by Pelagia](docs/beach.webp)](https://pelagia.feisty-agency.workers.dev)
 
+![Pelagia on a laptop at night](docs/desk.jpg)
+
 ## What it does
 
 - **It never repeats.** Real wave physics, running live. Swells roll in from deep water, stand up on the sandbar, break, and run up the beach.
