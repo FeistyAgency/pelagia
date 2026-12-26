@@ -1,6 +1,6 @@
 # Pelagia
 
-**This ocean is not a video.** It's a living sea for your Mac desktop, and every wave in it is being worked out right now.
+**This ocean is not a video.** It's a live wallpaper for your Mac, and every wave in it is being worked out as you watch.
 
 [**See it running in your browser**](https://pelagia.feisty-agency.workers.dev) (Chrome, Edge or a recent Safari)
 

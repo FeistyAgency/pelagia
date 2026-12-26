@@ -39,9 +39,10 @@ button:hover{color:var(--ink)}
 button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .by{margin-top:18px;align-items:baseline}
 #hide{white-space:nowrap;margin-right:-4px}
-@media (max-width:420px){.print{padding:24px 24px 18px}h1{margin-top:40px}.times{gap:2px 9px}.row,.small{font-size:12.5px}}
-.by a{color:var(--red);text-decoration:none}
-.by a:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:560px){main{place-items:end center;padding:20px 14px max(14px,env(safe-area-inset-bottom))}canvas{top:-24%;height:124%}}
+@media (max-width:420px){.print{padding:20px 22px 14px}h1{margin:24px 0 14px}.go{margin-top:20px}.now{margin-top:18px;padding-top:12px}.by{margin-top:10px}.times{gap:2px 9px}.row,.small{font-size:12.5px}}
+.by a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.by a:hover{color:var(--red)}
 :focus-visible{outline:2px solid #1a1fd6;outline-offset:2px;border-radius:3px}
 #back{position:fixed;inset:0;width:100%;height:100%;padding:0;opacity:0;display:none;cursor:pointer}
 .bare #back{display:block}
@@ -58,12 +59,11 @@ button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-underl
   <section class="print">
     <div class="row"><span>Pelagia</span><span id="clock">Uluwatu, Bali</span></div>
     <h1>This ocean is not a video.</h1>
-    <p>Every wave is being worked out right now, on your machine, from the real forecast at Uluwatu. The one you just watched will never happen again.</p>
-    <p>Pelagia puts it behind your Mac desktop. It’s free.</p>
-    <a class="go" id="go" href="https://github.com/FeistyAgency/pelagia">Get it on GitHub</a>
+    <p>It’s a live wallpaper for your Mac. Every wave is worked out as you watch, from today’s forecast at Uluwatu in Bali. The one you just saw will never happen again.</p>
+    <a class="go" id="go" href="https://github.com/FeistyAgency/pelagia">Get it free on GitHub</a>
     <div class="now small"><div id="now" role="status">Filling the bay with waves</div>
       <div class="times" id="times" hidden><button data-t="now">Live</button><button data-t="sunrise">Sunrise</button><button data-t="midday">Midday</button><button data-t="golden">Golden hour</button><button data-t="night">Night</button></div></div>
-    <div class="row by"><a href="https://feistyagency.com/">Made by Feisty. We usually make ads.</a><button id="hide">Just the sea</button></div>
+    <div class="row by"><span>Made by <a href="https://feistyagency.com/">Feisty Agency</a>. Ads that sell.</span><button id="hide">Just the sea</button></div>
   </section>
 </main>
 <div id="hint">Click anywhere to bring the words back</div>
@@ -73,13 +73,13 @@ const $ = id => document.getElementById(id), root = document.documentElement, bo
 const phone = matchMedia('(pointer:coarse)').matches, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const bare = on => { body.classList.toggle('bare', on); body.classList.toggle('hint', on); if (on) setTimeout(() => body.classList.remove('hint'), 2600); };
 $('hide').onclick = () => bare(true); $('back').onclick = () => { bare(false); $('hide').focus({ preventScroll: true }); }; addEventListener('keydown', e => { if (e.key === 'Escape') bare(!body.classList.contains('bare')); });
-function fit() { const cap = phone ? 1.2e6 : 4.2e6; let k = Math.min(devicePixelRatio || 1, 2); k *= Math.min(1, Math.sqrt(cap / (innerWidth * innerHeight * k * k))); sea.width = Math.round(innerWidth * k / 2) * 2; sea.height = Math.round(innerHeight * k / 2) * 2; }
+function fit() { const cap = phone ? 1.2e6 : 4.2e6; const w = sea.clientWidth, h = sea.clientHeight; let k = Math.min(Math.max(devicePixelRatio || 1, 1.6), 2); k *= Math.min(1, Math.sqrt(cap / (w * h * k * k))); sea.width = Math.round(w * k / 2) * 2; sea.height = Math.round(h * k / 2) * 2; }
 let s, dark = false, picked = '', part = 0, done = 0;
 const say = t => { $('now').textContent = t; };
 function show(sun, r) {
   const day = Math.min(1, Math.max(0, (sun + .16) / .32)); root.style.setProperty('--shade', (.5 - .46 * day * day * (3 - 2 * day)).toFixed(2));
-  $('clock').textContent = 'Uluwatu, ' + r.clock; const size = r.hs.toFixed(1) + ' m at ' + Math.round(r.tp) + ' seconds from the ' + r.dir;
-  $('now').innerHTML = '<b>' + size + '.</b> Tide ' + (r.rising ? 'coming in' : 'going out') + '. Water ' + Math.round(r.sst) + '\u00b0.' + (dark && picked === 'golden' ? ' It\u2019s dark in Bali now, so here\u2019s golden hour.' : '');
+  $('clock').textContent = 'Uluwatu, ' + r.clock; const live = r.mode === 'now';
+  $('now').innerHTML = (live ? 'Right now: ' : '') + r.hs.toFixed(1) + ' m waves, tide ' + (r.rising ? 'coming in' : 'going out') + ', water ' + Math.round(r.sst) + '\u00b0C.' + (dark && picked === 'golden' ? ' It\u2019s dark in Bali now, so here\u2019s golden hour.' : '');
   for (const b of $('times').children) b.setAttribute('aria-pressed', b.dataset.t === r.mode);
 }
 function pick(m) { picked = m; done = 0; body.classList.remove('live'); s.time(m); }
