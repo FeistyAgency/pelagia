@@ -8,29 +8,29 @@
 
 ## What it does
 
-- **It never repeats.** Real wave physics, running live. Swells roll in from deep water, stand up on the sandbar, break, and run up the beach. You will never see the same one twice.
+- **It never repeats.** Real wave physics, running live. Swells roll in from deep water, stand up on the sandbar, break, and run up the beach.
 - **It follows the real ocean.** Pick one of 17 famous breaks. The tide, sun, moon and stars are where they are there this minute, and it can follow today's actual surf forecast.
 - **It stays out of your way.** On an M-series Mac the beach adds about a watt. When something else needs the graphics chip, Pelagia gives it up first. When nobody can see the desktop, it stops.
 
-| | | |
-|---|---|---|
-| ![The Cliff](docs/cliff.jpg) The Cliff | ![Drone](docs/drone.jpg) Drone | ![Beneath](docs/beneath.jpg) Beneath |
-| ![Orbit](docs/orbit.jpg) Orbit | ![A storm at Nazaré](docs/storm.jpg) The Bridge, in a storm | ![The Beach](docs/beach.jpg) The Beach |
+| | |
+|---|---|
+| ![Open ocean in a trade wind](docs/open.jpg)<br>Open Ocean, trade wind | ![Dusk at Uluwatu](docs/dusk.jpg)<br>The Beach, ten minutes after sunset |
+| ![Straight down on the shallows](docs/drone.jpg)<br>Drone | ![Sun on the sea from space](docs/orbit.jpg)<br>Orbit |
 
-Ten views, eleven kinds of weather, and any picture you like floating over the top. It all lives in one menu bar icon.
+Ten views, eleven kinds of weather, and you can hang a picture of your own over the water. It all lives in one menu bar icon.
 
 ## Get it
 
 Apple silicon, macOS 14 or later.
 
-**Build it yourself (about a minute).** You need Xcode or its command line tools, nothing else:
+**[Download Pelagia](https://github.com/FeistyAgency/pelagia/releases/latest/download/Pelagia.zip)** (2 MB), unzip it and drag it to Applications. The first time you open it, macOS will ask you to approve it: System Settings, Privacy & Security, Open Anyway.
+
+**Or build it yourself**, in about a minute. You need Xcode or its command line tools, nothing else:
 
 ```sh
 git clone https://github.com/FeistyAgency/pelagia
 cd pelagia && ./build.sh && open dist/Pelagia.app
 ```
-
-**Or download it** from [Releases](https://github.com/FeistyAgency/pelagia/releases/latest) and drag it to Applications. The app isn't notarised by Apple yet, so the first time macOS will stop it: open System Settings, then Privacy & Security, and choose Open Anyway.
 
 Look for the wave in your menu bar.
 
