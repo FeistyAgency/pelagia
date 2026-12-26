@@ -15,7 +15,7 @@ export async function open(canvas, { base = '', say = () => {}, api = '/api/', p
   dev.lost.then(i => { lost.why = i.reason; say(8, 0, i.message); });
   dev.addEventListener('uncapturederror', e => say(9, 0, e.error.message));
   const [pack, wasm, spots, warm] = await Promise.all([
-    fetch(base + 'shaders.json').then(r => r.json()), WebAssembly.compileStreaming(fetch(base + 'pelagia.wasm')),
+    fetch(base + 'shaders.json').then(r => r.json()), fetch(base + 'pelagia.wasm').then(r => { let n = 0; const seen = new TransformStream({ transform(c, k) { n += c.length; say(3, Math.min(1, n / 8.2e6) * .7); k.enqueue(c); } }); return WebAssembly.compileStreaming(new Response(r.body.pipeThrough(seen), { headers: { 'content-type': 'application/wasm' } })); }),
     fetch(base + 'spots.json').then(r => r.arrayBuffer()), fetch(base + 'pipelines.json').then(r => r.ok ? r.json() : []).catch(() => [])]);
   const ctx = canvas.getContext('webgpu'), form = navigator.gpu.getPreferredCanvasFormat();
   const p3 = matchMedia('(color-gamut: p3)').matches;
@@ -49,7 +49,7 @@ export async function open(canvas, { base = '', say = () => {}, api = '/api/', p
   // compile everything the first frame needs side by side, before it is asked for
   let ready = 0; const jobs = warm.filter(w => w.length > 1 || w[0].color !== 'canvas' || true).map(async w => { try {
     if (w.length > 1) pipes[w[0] + JSON.stringify(w[1])] = wrap(await dev.createComputePipelineAsync(kernelDesc(w[0], w[1])));
-    else { const d = { ...w[0] }; if (d.color === 'canvas') d.color = form; else if (d.color === 'rg11b10ufloat' && !wide) d.color = 'rgba16float'; pipes[JSON.stringify(d)] = wrap(await dev.createRenderPipelineAsync(drawDesc(d))); } } catch {} say(3, ++ready / warm.length); });
+    else { const d = { ...w[0] }; if (d.color === 'canvas') d.color = form; else if (d.color === 'rg11b10ufloat' && !wide) d.color = 'rgba16float'; pipes[JSON.stringify(d)] = wrap(await dev.createRenderPipelineAsync(drawDesc(d))); } } catch {} say(3, .7 + .3 * ++ready / warm.length); });
   await Promise.all(jobs);
 
   // ── mip chains: a box filter, as Metal's blit makes them ──

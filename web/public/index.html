@@ -86,7 +86,7 @@ function pick(m) { picked = m; done = 0; body.classList.remove('live'); s.time(m
 $('times').onclick = e => { const m = e.target.dataset?.t; if (m) { dark = false; pick(m); } };
 try {
   fit(); let ro; addEventListener('resize', () => { clearTimeout(ro); ro = setTimeout(fit, 160); });
-  s = await open(sea, { say(what, v, text) { if (what === 1) show(v, JSON.parse(text)); else if (what === 3) part = v * .4; else if (what === 9) console.error('pelagia:', text); else if (what === 8) say('Your graphics card took a break. Reload to bring the sea back.'); } });
+  s = await open(sea, { say(what, v, text) { if (what === 1) show(v, JSON.parse(text)); else if (what === 3) { part = v * .6; say('Filling the bay with waves, ' + Math.round(100 * part) + '%'); } else if (what === 9) console.error('pelagia:', text); else if (what === 8) say('Your graphics card took a break. Reload to bring the sea back.'); } });
   s.start(phone); window.pelagia = s;
   if (s.sun() < -5) { dark = true; picked = 'golden'; s.time('golden'); }
   const tick = t => {
